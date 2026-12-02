@@ -1,0 +1,13 @@
+# Never bake secrets or local environment files into a Docker image!
+.env
+.env.*
+
+# Exclude Git, Python caches, and virtual environments
+.git
+.gitignore
+__pycache__
+*.pyc
+venv/
+.venv/
+*.md
+setup_files.py

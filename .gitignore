@@ -1,0 +1,24 @@
+# Sensitive environment variables & secrets (NEVER push to GitHub)
+.env
+.env.local
+.env.*.local
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Java compiled classes & build folders
+*.class
+target/
+build/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

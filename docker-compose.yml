@@ -1,0 +1,53 @@
+services:
+  # 1. PostgreSQL Database Container (with persistent volume & healthcheck)
+  db:
+    image: postgres:16-alpine
+    container_name: tulsa_postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-tulsa_car_rental}
+    ports:
+      # Maps container port 5432 to host port 5433 so it never clashes with local Windows PostgreSQL
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-tulsa_car_rental}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # 2. Python FastAPI REST Microservice Container (built from your Dockerfile)
+  rest_api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tulsa_rest_api
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      # Uses Docker's internal service name "db" on port 5432
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-tulsa_car_rental}
+
+  # 3. Frontend Web Consumer Container (Nginx serving index.html)
+  frontend:
+    image: nginx:alpine
+    container_name: tulsa_frontend
+    restart: always
+    depends_on:
+      - rest_api
+    ports:
+      - "3000:80"
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+
+volumes:
+  postgres_data:
