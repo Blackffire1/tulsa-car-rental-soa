@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:tns="http://soap.carrental.com/"
+             xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+             targetNamespace="http://soap.carrental.com/"
+             name="PricingService">
+  <message name="calculatePriceRequest">
+    <part name="days" type="xsd:int"/>
+    <part name="dailyRate" type="xsd:double"/>
+    <part name="distanceKm" type="xsd:double"/>
+    <part name="deliveryRequested" type="xsd:boolean"/>
+  </message>
+  <message name="calculatePriceResponse">
+    <part name="totalPrice" type="xsd:double"/>
+  </message>
+  <portType name="PricingServicePortType">
+    <operation name="calculatePrice">
+      <input message="tns:calculatePriceRequest"/>
+      <output message="tns:calculatePriceResponse"/>
+    </operation>
+  </portType>
+  <binding name="PricingServiceSoapBinding" type="tns:PricingServicePortType">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="calculatePrice">
+      <soap:operation soapAction="calculatePrice"/>
+      <input><soap:body use="literal" namespace="http://soap.carrental.com/"/></input>
+      <output><soap:body use="literal" namespace="http://soap.carrental.com/"/></output>
+    </operation>
+  </binding>
+  <service name="PricingService">
+    <port name="PricingServicePort" binding="tns:PricingServiceSoapBinding">
+      <soap:address location="http://localhost:8080/ws/pricing"/>
+    </port>
+  </service>
+</definitions>

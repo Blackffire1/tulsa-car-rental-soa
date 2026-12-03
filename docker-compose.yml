@@ -1,5 +1,5 @@
 services:
-  # 1. PostgreSQL Database Container (with persistent volume & healthcheck)
+  # 1. PostgreSQL Database Container
   db:
     image: postgres:16-alpine
     container_name: tulsa_postgres_db
@@ -9,7 +9,6 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB:-tulsa_car_rental}
     ports:
-      # Maps container port 5432 to host port 5433 so it never clashes with local Windows PostgreSQL
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -19,7 +18,7 @@ services:
       timeout: 5s
       retries: 10
 
-  # 2. Python FastAPI REST Microservice Container (built from your Dockerfile)
+  # 2. Python FastAPI REST Microservice Container (port 8000)
   rest_api:
     build:
       context: .
@@ -34,16 +33,26 @@ services:
     env_file:
       - .env
     environment:
-      # Uses Docker's internal service name "db" on port 5432
       DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-tulsa_car_rental}
 
-  # 3. Frontend Web Consumer Container (Nginx serving index.html)
+  # 3. Java SOAP Pricing Microservice Container (port 8080)
+  soap_pricing:
+    build:
+      context: .
+      dockerfile: Dockerfile.soap
+    container_name: tulsa_soap_pricing
+    restart: always
+    ports:
+      - "8080:8080"
+
+  # 4. Frontend Web Consumer Container (port 3000)
   frontend:
     image: nginx:alpine
     container_name: tulsa_frontend
     restart: always
     depends_on:
       - rest_api
+      - soap_pricing
     ports:
       - "3000:80"
     volumes:
